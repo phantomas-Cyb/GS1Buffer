@@ -1,5 +1,10 @@
 # GS1 Buffer for Zebra TC22
 
+> [!CAUTION]
+> This app was made to be as simple as possible. That’s also why it kind of sucks.
+>Feel free to modify it however you like. It exists because most Google Play apps are either paid or stuffed with ads until they’re unusable.
+>**If you turn this into a commercial product, congratulations—you’ve become part of the problem.**
+
 Android app for buffering GS1 DataMatrix scans from **Zebra DataWedge**, viewing them as a persistent list, adding optional notes, and exporting/sharing them as CSV.
 
 Built for **simple warehouse / production / traceability workflows** where the important path is:
@@ -32,7 +37,6 @@ Parses and stores these AIs:
 
 Also:
 - stores unknown / extra AIs into `unparsedAIs`
-- keeps original raw data
 - formats dates from **YYMMDD → YYYY-MM-DD**
 - reconstructs a human-readable GS1 code like:
 
