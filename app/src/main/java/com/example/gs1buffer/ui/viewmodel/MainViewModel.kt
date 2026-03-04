@@ -10,7 +10,6 @@ import com.example.gs1buffer.data.ScanRepository
 import com.example.gs1buffer.export.CsvExporter
 import com.example.gs1buffer.settings.ExportScope
 import com.example.gs1buffer.settings.SettingsStore
-import com.example.gs1buffer.data.SavedExportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +17,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import androidx.core.net.toUri
 
 data class UiState(
     val allScans: List<ScanEntity> = emptyList(),
@@ -89,6 +87,7 @@ class MainViewModel(
                         createdAtEpochMillis = System.currentTimeMillis()
                     )
                 }
+                repository.clearAll()
 
                 onReadyToShare(result.uriString.toUri(), result.file.name)
             }.onFailure {

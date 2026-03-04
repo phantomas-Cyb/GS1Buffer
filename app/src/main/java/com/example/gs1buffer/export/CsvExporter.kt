@@ -16,6 +16,11 @@ class CsvExporter {
     // Excel CZ typically expects ';' for CSV
     private val delimiter = ';'
 
+    private fun excelText(s: String): String {
+        if (s.isEmpty()) return s
+        return "=\"$s\""
+    }
+
     fun export(
         context: Context,
         authority: String,
@@ -51,12 +56,13 @@ class CsvExporter {
                 scans.asReversed().forEach { s ->
                     val row = listOf(
                         formatTimestamp(s.timestampEpochMillis),
-                        s.lot.orEmpty(),
-                        s.serial.orEmpty(),
-                        s.mfgDate.orEmpty(),   // YYYY-MM-DD
-                        s.expiry.orEmpty(),    // YYYY-MM-DD
-                        s.note,
-                        buildGs1PrettyCode(s)
+                        excelText(s.gtin.orEmpty()),
+                        excelText(s.lot.orEmpty()),
+                        excelText(s.serial.orEmpty()),
+                        excelText(s.mfgDate.orEmpty()),
+                        excelText(s.expiry.orEmpty()),
+                        excelText(s.note),
+                        excelText(buildGs1PrettyCode(s)),
                     ).joinToString(delimiter.toString()) { csvEscape(it, delimiter) }
 
                     out.appendLine(row)

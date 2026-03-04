@@ -87,7 +87,6 @@
     <string name="export_choice_body">Do you want to save this export in the app as well?</string>
     <string name="export_only_button">Export only</string>
     <string name="save_and_export_button">Save + export</string>
-    <string name="saved_exports_title">Saved exports</string>
     <string name="open_csv_chooser">Open CSV</string>
     <string name="exports_title">Exported scans</string>
     <string name="delete_export_title">Delete export?</string>
