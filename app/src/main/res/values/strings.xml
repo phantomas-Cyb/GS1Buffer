@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_title" translatable="false">GS1Buffer</string>
+
+    <string name="cd_export_csv">Export CSV</string>
+    <string name="cd_clear_all">Clear all</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_help">Help</string>
+
+    <string name="scans_count">Scans: %1$d</string>
+    <string name="preview_gtin" translatable="false">GTIN %1$s</string>
+    <string name="preview_lot" translatable="false">LOT %1$s</string>
+    <string name="preview_sn" translatable="false">SN %1$s</string>
+    <string name="preview_exp" translatable="false">EXP %1$s</string>
+
+    <string name="last_unparsed">Last: (unparsed)</string>
+    <string name="last_preview">Last: %1$s</string>
+
+    <string name="search_hint">Search (GTIN / LOT / SN / raw)</string>
+
+    <string name="clear_title">Clear all scans?</string>
+    <string name="clear_body">This deletes all buffered scans from local storage.</string>
+    <string name="cleared_toast">Cleared.</string>
+    <string name="clear_button">Clear</string>
+    <string name="cancel_button">Cancel</string>
+
+    <string name="field_gtin" translatable="false">GTIN: %1$s</string>
+    <string name="field_lot" translatable="false">LOT: %1$s</string>
+    <string name="field_sn" translatable="false">SN: %1$s</string>
+    <string name="field_exp" translatable="false">EXP: %1$s</string>
+    <string name="field_mfg" translatable="false">MFG: %1$s</string>
+
+    <string name="delete_button">Delete</string>
+    <string name="gs1_code_label" translatable="false">UDI:</string>
+    <string name="unparsed_label">Unparsed AIs:</string>
+
+    <string name="help_title">Help</string>
+    <string name="back_button">Back</string>
+
+    <string name="dw_setup_title">DataWedge setup (recommended):</string>
+    <string name="dw_step_1">1) Create profile: Profile name</string>
+    <string name="dw_step_2">2) Associate app package: %1$s</string>
+    <string name="dw_step_3">3) Enable Barcode input</string>
+    <string name="dw_step_4">4) Enable DataMatrix and GS1 decoder</string>
+    <string name="dw_step_5">5) Enable Intent output:</string>
+    <string name="dw_step_5a" translatable="false">   - Intent output: ON</string>
+    <string name="dw_step_5b" translatable="false">   - Delivery: Broadcast intent</string>
+    <string name="dw_step_5c" translatable="false">   - Action: %1$s (or your Settings value)</string>
+    <string name="dw_step_5d" translatable="false">"   - Component information: com.example.gs1buffer signature disabled"</string>
+    <string name="dw_step_5e" translatable="false">"   - Receiver foreground flag: Enabled"</string>
+
+    <string name="parsing_title" translatable="false">GS1 parsing supported (correct handling):</string>
+    <string name="parsing_fixed" translatable="false">Fixed-length AIs: 01 (14), 17 (6), 11 (6), 21 (var)</string>
+    <string name="parsing_variable" translatable="false">Variable-length AI: 10 (up to 20), terminated by ASCII 29 (GS) or end</string>
+    <string name="parsing_dates" translatable="false">Dates: YYMMDD → YYYY-MM-DD (pivot-year logic 00–49→2000+, 50–99→1900+)</string>
+
+    <string name="example_raw_title" translatable="false">Example raw:</string>
+    <string name="example_raw_value" translatable="false">010404950021766810502537158[GS]1730090111250910</string>
+    <string name="example_expected" translatable="false">Expected:</string>
+    <string name="example_gtin" translatable="false">GTIN 04049500217668</string>
+    <string name="example_lot" translatable="false">LOT  502537158</string>
+    <string name="example_exp" translatable="false">EXP  2030-09-01</string>
+    <string name="example_mfg" translatable="false">MFG  2025-09-10</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_dw_action_label" translatable="false">DataWedge intent action (default is always supported in background):</string>
+    <string name="settings_dw_action_hint">If you change this, the app listens dynamically while running. For background buffering, keep the default action.</string>
+
+    <string name="settings_dedup_label">Prevent duplicates (by rawData)</string>
+
+    <string name="settings_raw_export_title">Raw export mode (CSV raw column):</string>
+    <string name="settings_raw_preserve">Preserve ASCII 29</string>
+    <string name="settings_raw_replace">Replace ASCII 29 with [GS]</string>
+    <string name="settings_raw_remove">Remove ASCII 29</string>
+
+    <string name="settings_export_scope_title">Export scope:</string>
+    <string name="settings_scope_session_only">Session only</string>
+    <string name="settings_scope_all">All stored</string>
+
+    <string name="settings_language_title">Language:</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_en" translatable="false">🇺🇸 English</string>
+    <string name="settings_language_cs" translatable="false">🇨🇿 Čeština</string>
+
+    <string name="note_label">Note</string>
+
+    <string name="export_choice_title">Export CSV</string>
+    <string name="export_choice_body">Do you want to save this export in the app as well?</string>
+    <string name="export_only_button">Export only</string>
+    <string name="save_and_export_button">Save + export</string>
+    <string name="saved_exports_title">Saved exports</string>
+    <string name="open_csv_chooser">Open CSV</string>
+    <string name="exports_title">Exported scans</string>
+    <string name="delete_export_title">Delete export?</string>
+    <string name="delete_export_body_prefix">This will remove the saved record and try to delete the CSV file:</string>
+
+    <!-- Common -->
+    <string name="save_button">Save</string>
+</resources>
