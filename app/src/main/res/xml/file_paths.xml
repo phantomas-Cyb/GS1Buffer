@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-files-path name="external_files" path="." />
+    <!-- Only the CSV export folder: getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS).
+         Must match CsvExporter.exportDir(). -->
+    <external-files-path name="exports" path="Documents/" />
 </paths>
