@@ -10,6 +10,7 @@ import com.example.gs1buffer.data.ScanRepository
 import com.example.gs1buffer.export.CsvExporter
 import com.example.gs1buffer.settings.ExportScope
 import com.example.gs1buffer.settings.SettingsStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class UiState(
     val allScans: List<ScanEntity> = emptyList(),
@@ -73,12 +75,13 @@ class MainViewModel(
             }
 
             runCatching {
-                val exporter = CsvExporter()
-                val result = exporter.export(
-                    context = context,
-                    authority = fileProviderAuthority,
-                    scans = list,
-                )
+                val result = withContext(Dispatchers.IO) {
+                    CsvExporter().export(
+                        context = context,
+                        authority = fileProviderAuthority,
+                        scans = list,
+                    )
+                }
 
                 if (saveExport) {
                     savedExportRepository.insert(
@@ -87,7 +90,9 @@ class MainViewModel(
                         createdAtEpochMillis = System.currentTimeMillis()
                     )
                 }
-                repository.clearAll()
+                // Remove only the scans that are in the written file. Scans from other
+                // sessions (SESSION_ONLY scope) and scans that arrived during the export stay.
+                repository.deleteByIds(list.map { it.id })
 
                 onReadyToShare(result.uriString.toUri(), result.file.name)
             }.onFailure {

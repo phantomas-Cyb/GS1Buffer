@@ -8,6 +8,7 @@ class ScanRepository(private val dao: ScanDao) {
     suspend fun insert(scan: ScanEntity) = dao.insert(scan)
     suspend fun delete(scan: ScanEntity) = dao.delete(scan)
     suspend fun clearAll() = dao.clearAll()
+    suspend fun deleteByIds(ids: List<Long>) = dao.deleteByIds(ids)
 
     suspend fun existsRaw(raw: String) = dao.existsRaw(raw)
 
