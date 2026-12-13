@@ -1,4 +1,6 @@
+import com.android.build.api.artifact.SingleArtifact
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application)
@@ -91,4 +93,66 @@ dependencies {
 
     // lang
     implementation(libs.androidx.appcompat)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Offline guarantee (PLAN §7.1): fail the build if a merged manifest (ours + every library's)
+// requests network access. Registered for every variant and wired into `check`.
+// ---------------------------------------------------------------------------------------------
+
+abstract class VerifyNoNetworkPermissionsTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @get:Input
+    abstract val forbiddenPermissions: ListProperty<String>
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        val doc = DocumentBuilderFactory.newInstance()
+            .apply { isNamespaceAware = true }
+            .newDocumentBuilder()
+            .parse(mergedManifest.get().asFile)
+
+        val requested = listOf("uses-permission", "uses-permission-sdk-23").flatMap { tag ->
+            val nodes = doc.getElementsByTagName(tag)
+            (0 until nodes.length).map { i ->
+                (nodes.item(i) as org.w3c.dom.Element).getAttributeNS(androidNs, "name")
+            }
+        }
+        val found = requested.filter { it in forbiddenPermissions.get() }.distinct()
+
+        if (found.isNotEmpty()) {
+            throw GradleException(
+                "GS1Buffer must stay offline, but the merged manifest " +
+                    "${mergedManifest.get().asFile} requests: ${found.joinToString()}. " +
+                    "Find the dependency that adds it (see the manifest merger report) and remove it."
+            )
+        }
+        report.get().asFile.writeText("OK: none of ${forbiddenPermissions.get()} requested.\n")
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val verify = tasks.register<VerifyNoNetworkPermissionsTask>("verify${name}NoNetworkPermissions") {
+            group = "verification"
+            description = "Fails if the merged ${variant.name} manifest requests network permissions."
+            mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+            forbiddenPermissions.set(
+                listOf(
+                    "android.permission.INTERNET",
+                    "android.permission.ACCESS_NETWORK_STATE",
+                )
+            )
+            report.set(layout.buildDirectory.file("reports/no-network/${variant.name}.txt"))
+        }
+        tasks.named("check") { dependsOn(verify) }
+    }
 }
