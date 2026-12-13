@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "GS1Buffer"
 include(":app")
+include(":parser")

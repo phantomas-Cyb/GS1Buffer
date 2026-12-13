@@ -54,6 +54,9 @@ kotlin {
 }
 
 dependencies {
+    // Barcode parsing (pure Kotlin/JVM module)
+    implementation(project(":parser"))
+
     // Core + Compose
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
