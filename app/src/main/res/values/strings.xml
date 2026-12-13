@@ -48,10 +48,10 @@
     <string name="dw_step_5d" translatable="false">"   - Component information: %1$s signature disabled"</string>
     <string name="dw_step_5e" translatable="false">"   - Receiver foreground flag: Enabled"</string>
 
-    <string name="parsing_title" translatable="false">GS1 parsing supported (correct handling):</string>
-    <string name="parsing_fixed" translatable="false">Fixed-length AIs: 01 (14), 17 (6), 11 (6), 21 (var)</string>
-    <string name="parsing_variable" translatable="false">Variable-length AI: 10 (up to 20), terminated by ASCII 29 (GS) or end</string>
-    <string name="parsing_dates" translatable="false">Dates: YYMMDD → YYYY-MM-DD (pivot-year logic 00–49→2000+, 50–99→1900+)</string>
+    <string name="parsing_title" translatable="false">GS1 parsing:</string>
+    <string name="parsing_fixed" translatable="false">All GS1 AIs (GS1 Barcode Syntax Dictionary 2026-01-27). Predefined-length AIs (01, 11, 17, 31xx…) need no GS. Check digits are verified.</string>
+    <string name="parsing_variable" translatable="false">Variable-length AIs (10, 21, …) end at ASCII 29 (GS) or end of data. Unknown AIs are kept and parsing continues.</string>
+    <string name="parsing_dates" translatable="false">Dates: YYMMDD → YYYY-MM-DD, century per GS1 (49 years back to 50 ahead), day 00 = last day of month</string>
 
     <string name="example_raw_title" translatable="false">Example raw:</string>
     <string name="example_raw_value" translatable="false">010404950021766810502537158[GS]1730090111250910</string>

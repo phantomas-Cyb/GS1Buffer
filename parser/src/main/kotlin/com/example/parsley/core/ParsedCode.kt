@@ -1,0 +1,72 @@
+package com.example.parsley.core
+
+/** Which standard a scanned code was read as. */
+enum class Standard { GS1_ELEMENT_STRING, GS1_DIGITAL_LINK, HIBC, PLAIN }
+
+/**
+ * One data element of a parsed code.
+ *
+ * @property key GS1: the AI ("01", "17", "3103"); "?" for data that could not be assigned to an
+ *   AI. Plain codes: "GTIN" (EAN/UPC with a valid structure) or "DATA".
+ * @property rawValue exactly as encoded (never altered, never dropped).
+ * @property displayValue formatted for people (ISO date, decimal weight, ...); null when the
+ *   value could not be formatted (e.g. an impossible date).
+ * @property valid false when the value breaks its standard (charset, length, check digit, date).
+ * @property issue human-readable reason when [valid] is false.
+ * @property title short name of the element, e.g. "USE BY or EXPIRY" (GS1 dictionary title).
+ */
+data class Field(
+    val key: String,
+    val rawValue: String,
+    val displayValue: String? = rawValue,
+    val valid: Boolean = true,
+    val issue: String? = null,
+    val title: String? = null,
+)
+
+/**
+ * Result of parsing one scan. Nothing from the input is ever thrown away: anything that could
+ * not be interpreted ends up in a [Field] with `valid = false` and/or in [warnings].
+ *
+ * @property raw the normalised data that was parsed (GS = ASCII 29, AIM identifier removed).
+ * @property symbologyId AIM symbology identifier that was stripped from the input, e.g. "]d2".
+ * @property ok every field is valid and nothing needed a warning.
+ */
+data class ParsedCode(
+    val standard: Standard,
+    val raw: String,
+    val fields: List<Field>,
+    val ok: Boolean,
+    val warnings: List<String>,
+    val symbologyId: String? = null,
+) {
+    fun field(key: String): Field? = fields.firstOrNull { it.key == key }
+
+    private fun validRaw(key: String): String? = field(key)?.takeIf { it.valid }?.rawValue
+    private fun validDisplay(key: String): String? = field(key)?.takeIf { it.valid }?.displayValue
+
+    /** GTIN-14 (GS1 AI 01, or a plain EAN/UPC padded to 14 digits). Null if absent or invalid. */
+    val productId: String?
+        get() = when (standard) {
+            Standard.GS1_ELEMENT_STRING, Standard.GS1_DIGITAL_LINK -> validRaw("01")
+            Standard.PLAIN -> validDisplay("GTIN")
+            Standard.HIBC -> null
+        }
+
+    val lot: String? get() = validRaw("10")
+    val serial: String? get() = validRaw("21")
+
+    /** ISO date (yyyy-MM-dd) of AI 17, null if absent or invalid. */
+    val expiry: String? get() = validDisplay("17")
+
+    /** ISO date (yyyy-MM-dd) of AI 11, null if absent or invalid. */
+    val mfgDate: String? get() = validDisplay("11")
+
+    /** GS1: `(01)…(17)…` for every field, in symbol order. Other standards: [raw]. */
+    fun humanReadable(): String = when (standard) {
+        Standard.GS1_ELEMENT_STRING, Standard.GS1_DIGITAL_LINK -> fields.joinToString("") { f ->
+            if (f.key == "?") f.rawValue else "(${f.key})${f.rawValue}"
+        }
+        else -> raw
+    }
+}

@@ -42,3 +42,16 @@ Also:
 
 ```text
 (01)04049500217668(10)502537158(11)250910(17)300901
+
+---
+
+## Testing without a Zebra device
+
+`tools/simulate-scan.sh` sends the same broadcast DataWedge sends, so any emulator or phone works:
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+tools/simulate-scan.sh '010404950021766810502537158[GS]1730090111250910'   # [GS] is sent as real ASCII 29
+tools/simulate-scan.sh -t LABEL-TYPE-EAN13 8594001234561                    # other label types
+adb logcat -s DataWedgeScanReceiver                                          # see what arrived
+```
