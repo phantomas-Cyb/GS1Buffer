@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [ScanEntity::class, SavedExportEntity::class],
     version = 2,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun scanDao(): ScanDao
@@ -16,8 +16,9 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         fun build(context: Context): AppDatabase =
+            // No destructive fallback: every version bump must ship a Migration (and a test).
+            // A missing migration crashes instead of silently wiping buffered scans.
             Room.databaseBuilder(context, AppDatabase::class.java, "gs1buffer.db")
-                .fallbackToDestructiveMigration(dropAllTables = true) // <-- simplest; wipes old DB on schema change
                 .build()
     }
 }

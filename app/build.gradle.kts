@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
+    alias(libs.plugins.androidx.room)
 }
 
 android {
@@ -37,6 +38,11 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+room {
+    // Exported schemas are committed so every future version can ship a real migration + test.
+    schemaDirectory("$projectDir/schemas")
 }
 
 kotlin {
