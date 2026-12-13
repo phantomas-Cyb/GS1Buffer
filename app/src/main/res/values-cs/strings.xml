@@ -18,7 +18,7 @@
     <string name="help_title">Pomoc</string>
     <string name="back_button">Zpátky</string>
     <string name="dw_setup_title">DataWedge setup (recommended):</string>
-    <string name="dw_step_1">1) Vytvořit profil: GS1Buffer</string>
+    <string name="dw_step_1">1) Vytvořit profil: Parsley</string>
     <string name="dw_step_2">2) Přiřadit aplikaci: %1$s</string>
     <string name="dw_step_3">3) Zapnout Barcode input</string>
     <string name="dw_step_4">4) Zapnout DataMatrix decoder</string>

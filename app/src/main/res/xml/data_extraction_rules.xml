@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    GS1Buffer stores scan data only on the device. Nothing may leave it through
+    Parsley stores scan data only on the device. Nothing may leave it through
     Google Drive backup or device-to-device transfer, so every domain is excluded.
     allowBackup="false" alone does not stop D2D transfer on Android 12+.
 -->

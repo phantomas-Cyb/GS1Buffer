@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_title" translatable="false">GS1Buffer</string>
+    <string name="app_title" translatable="false">Parsley</string>
 
     <string name="cd_export_csv">Export CSV</string>
     <string name="cd_clear_all">Clear all</string>
@@ -37,7 +37,7 @@
     <string name="back_button">Back</string>
 
     <string name="dw_setup_title">DataWedge setup (recommended):</string>
-    <string name="dw_step_1">1) Create profile: Profile name</string>
+    <string name="dw_step_1">1) Create profile: Parsley</string>
     <string name="dw_step_2">2) Associate app package: %1$s</string>
     <string name="dw_step_3">3) Enable Barcode input</string>
     <string name="dw_step_4">4) Enable DataMatrix and GS1 decoder</string>
@@ -45,7 +45,7 @@
     <string name="dw_step_5a" translatable="false">   - Intent output: ON</string>
     <string name="dw_step_5b" translatable="false">   - Delivery: Broadcast intent</string>
     <string name="dw_step_5c" translatable="false">   - Action: %1$s</string>
-    <string name="dw_step_5d" translatable="false">"   - Component information: com.example.gs1buffer signature disabled"</string>
+    <string name="dw_step_5d" translatable="false">"   - Component information: %1$s signature disabled"</string>
     <string name="dw_step_5e" translatable="false">"   - Receiver foreground flag: Enabled"</string>
 
     <string name="parsing_title" translatable="false">GS1 parsing supported (correct handling):</string>

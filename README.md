@@ -1,4 +1,4 @@
-# GS1 Buffer for Zebra TC22
+# Parsley (formerly GS1 Buffer) for Zebra TC22
 
 > [!CAUTION]
 > This app was made to be as simple as possible. That’s also why it kind of sucks.

@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GS1Buffer"
+rootProject.name = "Parsley"
 include(":app")
 include(":parser")

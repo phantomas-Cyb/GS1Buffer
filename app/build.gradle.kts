@@ -11,10 +11,12 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gs1buffer"
+    namespace = "com.example.parsley"
     compileSdk = 36
 
     defaultConfig {
+        // Kept from the GS1Buffer days on purpose: changing it would install Parsley as a
+        // separate app and strand the buffered scans of the old one (PLAN.md §11.1).
         applicationId = "com.example.gs1buffer"
         minSdk = 31
         targetSdk = 36
@@ -132,7 +134,7 @@ abstract class VerifyNoNetworkPermissionsTask : DefaultTask() {
 
         if (found.isNotEmpty()) {
             throw GradleException(
-                "GS1Buffer must stay offline, but the merged manifest " +
+                "Parsley must stay offline, but the merged manifest " +
                     "${mergedManifest.get().asFile} requests: ${found.joinToString()}. " +
                     "Find the dependency that adds it (see the manifest merger report) and remove it."
             )
