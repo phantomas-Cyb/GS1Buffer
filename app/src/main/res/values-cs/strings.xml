@@ -24,12 +24,9 @@
     <string name="dw_step_4">4) Zapnout DataMatrix decoder</string>
     <string name="dw_step_5">5) Zapnout Intent output:</string>
     <string name="settings_title">Nastavení</string>
-    <string name="settings_dw_action_hint">Pokud tuto možnost změníte, aplikace bude během spuštění dynamicky naslouchat. Pro ukládání do vyrovnávací paměti na pozadí ponechte výchozí akci.</string>
+    <string name="settings_dw_action_title">Akce intentu DataWedge</string>
+    <string name="settings_dw_action_info">Tuto hodnotu zadejte přesně jako Intent action v profilu DataWedge (Intent output → Broadcast intent). Skeny se ukládají i při zavřené aplikaci.</string>
     <string name="settings_dedup_label">Zabraňte duplicitám (pomocí rawData)</string>
-    <string name="settings_raw_export_title">Režim exportu surových dat (sloupec CSV raw):</string>
-    <string name="settings_raw_preserve">Zachovat ASCII 29</string>
-    <string name="settings_raw_replace">Vyměnit ASCII 29 za [GS]</string>
-    <string name="settings_raw_remove">Odstranit ASCII 29</string>
     <string name="settings_export_scope_title">Rozsah exportu:</string>
     <string name="settings_scope_session_only">Pouze relace</string>
     <string name="settings_scope_all">Vše uloženo</string>
@@ -38,12 +35,10 @@
     <string name="open_csv_chooser">Otevřít</string>
     <string name="exports_title">Exportované skeny</string>
     <string name="delete_export_body_prefix">Tím se odstraní uložený záznam a pokusí se smazat soubor CSV:</string>
-    <string name="save_button">Uložit</string>
     <string name="note_label">Poznámka</string>
     <string name="export_choice_title">Exportovat CSV</string>
     <string name="export_choice_body">Chcete tento export uložit také v aplikaci?</string>
     <string name="export_only_button">Pouze exportovat</string>
     <string name="save_and_export_button">Uložit + exportovat</string>
-    <string name="saved_exports_title">Uložené exporty</string>
     <string name="delete_export_title">Smazat export?</string>
 </resources>

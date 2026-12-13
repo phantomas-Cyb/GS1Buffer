@@ -11,57 +11,45 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
-enum class RawExportMode { PRESERVE, REPLACE_GS, REMOVE_GS }
 enum class ExportScope { SESSION_ONLY, ALL }
 
-// New
 enum class AppLanguage { SYSTEM, EN, CS }
 
 data class AppSettings(
-    val dataWedgeAction: String,
-    val preventDuplicates: Boolean,
-    val rawExportMode: RawExportMode,
-    val exportScope: ExportScope,
-    val language: AppLanguage // New
+    val preventDuplicates: Boolean = true,
+    val exportScope: ExportScope = ExportScope.SESSION_ONLY,
+    val language: AppLanguage = AppLanguage.SYSTEM,
 )
 
 class SettingsStore(private val context: Context) {
     companion object {
+        /**
+         * Intent action DataWedge must broadcast to. Fixed because the receiver is declared in
+         * the manifest (so scans are buffered even when the app isn't open).
+         */
         const val DEFAULT_ACTION = "com.example.gs1buffer.SCAN"
 
-        private val KEY_ACTION = stringPreferencesKey("dw_action")
         private val KEY_DEDUP = booleanPreferencesKey("dedup")
-        private val KEY_RAW_MODE = stringPreferencesKey("raw_mode")
         private val KEY_SCOPE = stringPreferencesKey("export_scope")
-
-        // New
         private val KEY_LANG = stringPreferencesKey("language")
+        // Retired keys that may still exist on devices (ignored): "dw_action", "raw_mode".
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
+        val defaults = AppSettings()
         AppSettings(
-            dataWedgeAction = prefs[KEY_ACTION] ?: DEFAULT_ACTION,
-            preventDuplicates = prefs[KEY_DEDUP] ?: true,
-            rawExportMode = runCatching {
-                RawExportMode.valueOf(prefs[KEY_RAW_MODE] ?: RawExportMode.REPLACE_GS.name)
-            }.getOrDefault(RawExportMode.REPLACE_GS),
-            exportScope = runCatching {
-                ExportScope.valueOf(prefs[KEY_SCOPE] ?: ExportScope.SESSION_ONLY.name)
-            }.getOrDefault(ExportScope.ALL),
-
-            // New
-            language = runCatching {
-                AppLanguage.valueOf(prefs[KEY_LANG] ?: AppLanguage.SYSTEM.name)
-            }.getOrDefault(AppLanguage.SYSTEM)
+            preventDuplicates = prefs[KEY_DEDUP] ?: defaults.preventDuplicates,
+            exportScope = prefs[KEY_SCOPE]
+                ?.let { runCatching { ExportScope.valueOf(it) }.getOrNull() }
+                ?: defaults.exportScope,
+            language = prefs[KEY_LANG]
+                ?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() }
+                ?: defaults.language,
         )
     }
 
-    suspend fun updateAction(value: String) = update { it[KEY_ACTION] = value.trim() }
     suspend fun updateDedup(value: Boolean) = update { it[KEY_DEDUP] = value }
-    suspend fun updateRawMode(value: RawExportMode) = update { it[KEY_RAW_MODE] = value.name }
     suspend fun updateScope(value: ExportScope) = update { it[KEY_SCOPE] = value.name }
-
-    // New
     suspend fun updateLanguage(value: AppLanguage) = update { it[KEY_LANG] = value.name }
 
     private suspend fun update(block: suspend (MutablePreferences) -> Unit) {

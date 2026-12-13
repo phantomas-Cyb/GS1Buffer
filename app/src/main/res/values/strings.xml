@@ -44,7 +44,7 @@
     <string name="dw_step_5">5) Enable Intent output:</string>
     <string name="dw_step_5a" translatable="false">   - Intent output: ON</string>
     <string name="dw_step_5b" translatable="false">   - Delivery: Broadcast intent</string>
-    <string name="dw_step_5c" translatable="false">   - Action: %1$s (or your Settings value)</string>
+    <string name="dw_step_5c" translatable="false">   - Action: %1$s</string>
     <string name="dw_step_5d" translatable="false">"   - Component information: com.example.gs1buffer signature disabled"</string>
     <string name="dw_step_5e" translatable="false">"   - Receiver foreground flag: Enabled"</string>
 
@@ -62,15 +62,10 @@
     <string name="example_mfg" translatable="false">MFG  2025-09-10</string>
 
     <string name="settings_title">Settings</string>
-    <string name="settings_dw_action_label" translatable="false">DataWedge intent action (default is always supported in background):</string>
-    <string name="settings_dw_action_hint">If you change this, the app listens dynamically while running. For background buffering, keep the default action.</string>
+    <string name="settings_dw_action_title">DataWedge intent action</string>
+    <string name="settings_dw_action_info">Enter exactly this value as the Intent action in your DataWedge profile (Intent output → Broadcast intent). Scans are buffered even when the app is closed.</string>
 
     <string name="settings_dedup_label">Prevent duplicates (by rawData)</string>
-
-    <string name="settings_raw_export_title">Raw export mode (CSV raw column):</string>
-    <string name="settings_raw_preserve">Preserve ASCII 29</string>
-    <string name="settings_raw_replace">Replace ASCII 29 with [GS]</string>
-    <string name="settings_raw_remove">Remove ASCII 29</string>
 
     <string name="settings_export_scope_title">Export scope:</string>
     <string name="settings_scope_session_only">Session only</string>
@@ -91,7 +86,4 @@
     <string name="exports_title">Exported scans</string>
     <string name="delete_export_title">Delete export?</string>
     <string name="delete_export_body_prefix">This will remove the saved record and try to delete the CSV file:</string>
-
-    <!-- Common -->
-    <string name="save_button">Save</string>
 </resources>
