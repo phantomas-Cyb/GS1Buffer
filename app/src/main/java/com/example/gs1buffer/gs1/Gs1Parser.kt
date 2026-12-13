@@ -1,6 +1,7 @@
 package com.example.gs1buffer.gs1
 
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 data class Gs1ParseResult(
@@ -133,8 +134,18 @@ class Gs1Parser {
         val expiry = formatDate(found["17"])
         val mfg = formatDate(found["11"])
 
+        // Only move a value out of unparsedAIs when it was actually accepted. A value that
+        // failed validation/formatting (e.g. an impossible date) stays visible here with its
+        // raw content instead of disappearing.
         val unparsed = LinkedHashMap(found).apply {
-            remove("01"); remove("10"); remove("17"); remove("11"); remove("21")
+            fun dropIfUsed(ai: String, used: Any?) {
+                if (used != null || this[ai].isNullOrBlank()) remove(ai)
+            }
+            dropIfUsed("01", gtin)
+            dropIfUsed("10", lot)
+            dropIfUsed("17", expiry)
+            dropIfUsed("11", mfg)
+            dropIfUsed("21", serial)
         }
 
         val coreOk = (gtin != null || lot != null || serial != null || expiry != null || mfg != null)
@@ -233,7 +244,11 @@ class Gs1Parser {
         return s.length
     }
 
-    private fun formatDate(yyMMdd: String?): String? {
+    /**
+     * YYMMDD → ISO date. Day `00` means "last day of the month" (allowed by GS1 for the
+     * date AIs this parser formats: 11 and 17). Returns null when the date is invalid.
+     */
+    internal fun formatDate(yyMMdd: String?): String? {
         if (yyMMdd == null || yyMMdd.length != 6 || !yyMMdd.all { it.isDigit() }) return null
         val yy = yyMMdd.substring(0, 2).toInt()
         val mm = yyMMdd.substring(2, 4).toInt()
@@ -243,7 +258,8 @@ class Gs1Parser {
         val year = if (yy <= 49) 2000 + yy else 1900 + yy
 
         return runCatching {
-            LocalDate.of(year, mm, dd).format(DateTimeFormatter.ISO_LOCAL_DATE)
+            val date = if (dd == 0) YearMonth.of(year, mm).atEndOfMonth() else LocalDate.of(year, mm, dd)
+            date.format(DateTimeFormatter.ISO_LOCAL_DATE)
         }.getOrNull()
     }
 
