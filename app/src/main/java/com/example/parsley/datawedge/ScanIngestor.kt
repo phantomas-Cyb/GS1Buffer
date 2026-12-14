@@ -1,41 +1,36 @@
 package com.example.parsley.datawedge
 
 import com.example.parsley.CodeRouter
-import com.example.parsley.data.ScanEntity
 import com.example.parsley.data.ScanRepository
+import com.example.parsley.data.toEntities
 import com.example.parsley.settings.SettingsStore
 import kotlinx.coroutines.flow.first
 
 class ScanIngestor(
     private val repository: ScanRepository,
     private val settingsStore: SettingsStore,
-    private val sessionIdProvider: () -> String
+    private val sessionIdProvider: () -> String,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    suspend fun ingest(rawFromDw: String, labelType: String?) {
+    /** Returns false when the scan was skipped as a duplicate. */
+    suspend fun ingest(rawFromDw: String, labelType: String?): Boolean {
         val settings = settingsStore.settingsFlow.first()
 
-        // Stored and compared for duplicates exactly as before (GS tokens → ASCII 29), so
-        // existing rows keep matching. All other normalisation happens inside CodeRouter.
+        // Stored with visible GS tokens turned into ASCII 29, as since v1. All other
+        // normalisation happens inside CodeRouter.
         val raw = CodeRouter.normalizeGsTokens(rawFromDw)
+        val parsed = CodeRouter.parse(raw, labelType)
 
-        if (settings.preventDuplicates && repository.existsRaw(raw)) return
+        // Same label = same content, however the scanner delivered it (AIM prefix, (AI) form).
+        if (settings.preventDuplicates && repository.existsDedupeKey(parsed.dedupeKey())) return false
 
-        val columns = LegacyScanColumns.from(CodeRouter.parse(raw, labelType))
-
-        repository.insert(
-            ScanEntity(
-                sessionId = sessionIdProvider(),
-                timestampEpochMillis = System.currentTimeMillis(),
-                rawData = raw,
-                gtin = columns.gtin,
-                lot = columns.lot,
-                serial = columns.serial,
-                expiry = columns.expiry,
-                mfgDate = columns.mfgDate,
-                note = "",
-                unparsedAIs = columns.unparsedAIs,
-                labelType = labelType
-            )
+        val (scan, fields) = parsed.toEntities(
+            sessionId = sessionIdProvider(),
+            timestampEpochMillis = clock(),
+            rawData = raw,
+            labelType = labelType,
         )
+        repository.insert(scan, fields)
+        return true
     }
 }

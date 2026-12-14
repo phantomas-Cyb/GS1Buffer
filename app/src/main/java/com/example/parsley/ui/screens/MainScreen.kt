@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -52,7 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.parsley.LocalAppContainer
 import com.example.parsley.R
-import com.example.parsley.data.ScanEntity
+import com.example.parsley.core.Field
+import com.example.parsley.data.ScanRecord
 import com.example.parsley.ui.viewmodel.MainViewModel
 import com.example.parsley.ui.viewmodel.MainViewModelFactory
 import kotlinx.coroutines.launch
@@ -240,7 +242,7 @@ fun MainScreen(
 
 @Composable
 private fun ScanCard(
-    scan: ScanEntity,
+    scan: ScanRecord,
     onDelete: () -> Unit,
     onNoteChange: (Long, String) -> Unit
 ) {
@@ -279,6 +281,18 @@ private fun ScanCard(
                 Text(stringResource(R.string.field_exp, scan.expiry ?: "—"))
                 Text(stringResource(R.string.field_mfg, scan.mfgDate ?: "—"))
 
+                // Problems are visible without expanding the card (bad check digit, bad date...).
+                if (!scan.code.ok && scan.code.warnings.isNotEmpty()) {
+                    val more = scan.code.warnings.size - 1
+                    Text(
+                        text = "⚠ " + scan.code.warnings.first() + if (more > 0) " (+$more)" else "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
                 TextField(
                     value = noteText,
                     onValueChange = { new ->
@@ -297,18 +311,32 @@ private fun ScanCard(
 
                 if (expanded) {
                     Spacer(Modifier.height(8.dp))
-                    val pretty = buildGs1PrettyCode(scan)
+                    val pretty = scan.code.humanReadable()
                     Text(stringResource(R.string.gs1_code_label), style = MaterialTheme.typography.labelMedium)
                     Text(
                         text = pretty.ifBlank { stringResource(R.string.last_unparsed) },
                         style = MaterialTheme.typography.bodySmall
                     )
 
-                    if (scan.unparsedAIs.isNotEmpty()) {
+                    val other = scan.otherFields
+                    if (other.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.unparsed_label), style = MaterialTheme.typography.labelMedium)
-                        for ((k, v) in scan.unparsedAIs) {
-                            Text("$k = $v", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.other_fields_label), style = MaterialTheme.typography.labelMedium)
+                        for (f in other) {
+                            Text(
+                                text = fieldLine(f),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (f.valid) Color.Unspecified else MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+
+                    val extraWarnings = scan.extraWarnings
+                    if (extraWarnings.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.warnings_label), style = MaterialTheme.typography.labelMedium)
+                        for (w in extraWarnings) {
+                            Text(w, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -328,33 +356,12 @@ private fun ScanCard(
     }
 }
 
-private fun buildGs1PrettyCode(scan: ScanEntity): String {
-    val sb = StringBuilder()
-
-    val gtin = scan.gtin?.trim().orEmpty()
-    if (gtin.isNotEmpty()) sb.append("(01)").append(gtin)
-
-    val lot = scan.lot?.trim().orEmpty()
-    if (lot.isNotEmpty()) sb.append("(10)").append(lot)
-
-    val mfgYYMMDD = toYYMMDD(scan.mfgDate)
-    if (mfgYYMMDD != null) sb.append("(11)").append(mfgYYMMDD)
-
-    val expYYMMDD = toYYMMDD(scan.expiry)
-    if (expYYMMDD != null) sb.append("(17)").append(expYYMMDD)
-
-    val serial = scan.serial?.trim().orEmpty()
-    if (serial.isNotEmpty()) sb.append("(21)").append(serial)
-
-    return sb.toString()
-}
-
-private fun toYYMMDD(isoDate: String?): String? {
-    if (isoDate.isNullOrBlank()) return null
-    if (isoDate.length != 10 || isoDate[4] != '-' || isoDate[7] != '-') return null
-    val yyyy = isoDate.substring(0, 4)
-    val mm = isoDate.substring(5, 7)
-    val dd = isoDate.substring(8, 10)
-    if (!yyyy.all(Char::isDigit) || !mm.all(Char::isDigit) || !dd.all(Char::isDigit)) return null
-    return yyyy.substring(2, 4) + mm + dd
+/** "(3103) NET WEIGHT (kg): 0.123", or the raw value plus the problem for invalid fields. */
+private fun fieldLine(f: Field): String {
+    val label = when (f.key) {
+        "?", "DATA" -> f.key
+        else -> "(${f.key})" + (f.title?.let { " $it" } ?: "")
+    }
+    val value = f.displayValue ?: f.rawValue
+    return if (f.valid) "$label: $value" else "$label: ${f.rawValue} — ${f.issue}"
 }

@@ -6,8 +6,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [ScanEntity::class, SavedExportEntity::class],
-    version = 2,
+    entities = [ScanEntity::class, ScanFieldEntity::class, SavedExportEntity::class],
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -15,11 +15,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun savedExportDao(): SavedExportDao
 
     companion object {
+        const val FILE_NAME = "gs1buffer.db"
+
         fun build(context: Context): AppDatabase =
             // No destructive fallback: every version bump must ship a Migration (and a test).
             // A missing migration crashes instead of silently wiping buffered scans.
             // File name predates the Parsley rename; renaming it would orphan existing scans.
-            Room.databaseBuilder(context, AppDatabase::class.java, "gs1buffer.db")
+            Room.databaseBuilder(context, AppDatabase::class.java, FILE_NAME)
+                .addMigrations(*Migrations.ALL)
                 .build()
     }
 }

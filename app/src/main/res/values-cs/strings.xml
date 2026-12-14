@@ -14,7 +14,8 @@
     <string name="clear_button">Vyčistit</string>
     <string name="cancel_button">Zrušit</string>
     <string name="delete_button">Smazat</string>
-    <string name="unparsed_label">Nerozpoznané:</string>
+    <string name="other_fields_label">Další údaje:</string>
+    <string name="warnings_label">Upozornění:</string>
     <string name="help_title">Pomoc</string>
     <string name="back_button">Zpátky</string>
     <string name="dw_setup_title">DataWedge setup (recommended):</string>

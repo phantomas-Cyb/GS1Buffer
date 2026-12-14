@@ -5,7 +5,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.parsley.data.ScanEntity
+import com.example.parsley.data.ScanRecord
 import com.example.parsley.data.ScanRepository
 import com.example.parsley.export.CsvExporter
 import com.example.parsley.settings.ExportScope
@@ -21,15 +21,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data class UiState(
-    val allScans: List<ScanEntity> = emptyList(),
+    val allScans: List<ScanRecord> = emptyList(),
     val filter: String = ""
 ) {
-    val filtered: List<ScanEntity> =
+    val filtered: List<ScanRecord> =
         if (filter.isBlank()) allScans
         else allScans.filter {
             val f = filter.trim()
             (it.gtin?.contains(f, ignoreCase = true) == true) ||
                     (it.lot?.contains(f, ignoreCase = true) == true) ||
+                    (it.serial?.contains(f, ignoreCase = true) == true) ||
                     it.rawData.contains(f, ignoreCase = true)
         }
 }
@@ -51,7 +52,7 @@ class MainViewModel(
 
     fun setFilter(value: String) { filter.value = value }
 
-    fun delete(scan: ScanEntity) = viewModelScope.launch { repository.delete(scan) }
+    fun delete(scan: ScanRecord) = viewModelScope.launch { repository.delete(scan.id) }
     fun clearAll() = viewModelScope.launch { repository.clearAll() }
 
     fun exportCsv(

@@ -3,7 +3,7 @@ package com.example.parsley.export
 import android.content.Context
 import android.os.Environment
 import androidx.core.content.FileProvider
-import com.example.parsley.data.ScanEntity
+import com.example.parsley.data.ScanRecord
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -19,7 +19,7 @@ class CsvExporter(
     fun export(
         context: Context,
         authority: String,
-        scans: List<ScanEntity>,
+        scans: List<ScanRecord>,
     ): ExportResult {
         val dir = exportDir(context)
         dir.mkdirs()

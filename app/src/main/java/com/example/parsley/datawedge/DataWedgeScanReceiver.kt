@@ -33,8 +33,8 @@ class DataWedgeScanReceiver : BroadcastReceiver() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                ingestor.ingest(raw, label)
-                Log.d(TAG, "Ingest OK")
+                val stored = ingestor.ingest(raw, label)
+                Log.d(TAG, if (stored) "Ingest OK" else "Duplicate skipped")
             } catch (t: Throwable) {
                 Log.e(TAG, "Ingest FAILED", t)
             } finally {

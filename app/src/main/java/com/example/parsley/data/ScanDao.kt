@@ -1,7 +1,6 @@
 package com.example.parsley.data
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -10,34 +9,63 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ScanDao {
+    @Transaction
     @Query("SELECT * FROM scans ORDER BY timestampEpochMillis DESC")
-    fun observeAll(): Flow<List<ScanEntity>>
+    fun observeAll(): Flow<List<ScanWithFields>>
 
+    @Transaction
     @Query("SELECT * FROM scans WHERE sessionId = :sessionId ORDER BY timestampEpochMillis DESC")
-    suspend fun listBySession(sessionId: String): List<ScanEntity>
+    suspend fun listBySession(sessionId: String): List<ScanWithFields>
 
+    @Transaction
     @Query("SELECT * FROM scans ORDER BY timestampEpochMillis DESC")
-    suspend fun listAll(): List<ScanEntity>
+    suspend fun listAll(): List<ScanWithFields>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM scans WHERE rawData = :rawData LIMIT 1)")
-    suspend fun existsRaw(rawData: String): Boolean
+    @Query("SELECT EXISTS(SELECT 1 FROM scans WHERE dedupeKey = :dedupeKey LIMIT 1)")
+    suspend fun existsDedupeKey(dedupeKey: String): Boolean
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insert(scan: ScanEntity)
+    suspend fun insertScan(scan: ScanEntity): Long
 
-    @Delete
-    suspend fun delete(scan: ScanEntity)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertFields(fields: List<ScanFieldEntity>)
 
-    @Query("DELETE FROM scans")
-    suspend fun clearAll()
+    /** Inserts the scan and its fields atomically; returns the new scan id. */
+    @Transaction
+    suspend fun insert(scan: ScanEntity, fields: List<ScanFieldEntity>): Long {
+        val id = insertScan(scan)
+        insertFields(fields.map { it.copy(scanId = id) })
+        return id
+    }
+
+    // Fields are deleted explicitly as well as by the foreign key's ON DELETE CASCADE, so a
+    // missing PRAGMA foreign_keys can never leave orphaned field rows behind.
+
+    @Query("DELETE FROM scan_fields WHERE scanId IN (:ids)")
+    suspend fun deleteFieldsChunk(ids: List<Long>)
 
     @Query("DELETE FROM scans WHERE id IN (:ids)")
-    suspend fun deleteByIdsChunk(ids: List<Long>)
+    suspend fun deleteScansChunk(ids: List<Long>)
 
-    /** Deletes exactly these rows; chunked to stay under SQLite's bound-parameter limit. */
+    /** Deletes exactly these scans; chunked to stay under SQLite's bound-parameter limit. */
     @Transaction
     suspend fun deleteByIds(ids: List<Long>) {
-        ids.chunked(500).forEach { deleteByIdsChunk(it) }
+        ids.chunked(500).forEach {
+            deleteFieldsChunk(it)
+            deleteScansChunk(it)
+        }
+    }
+
+    @Query("DELETE FROM scan_fields")
+    suspend fun clearFields()
+
+    @Query("DELETE FROM scans")
+    suspend fun clearScans()
+
+    @Transaction
+    suspend fun clearAll() {
+        clearFields()
+        clearScans()
     }
 
     @Query("UPDATE scans SET note = :note WHERE id = :id")

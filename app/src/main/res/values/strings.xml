@@ -31,7 +31,8 @@
 
     <string name="delete_button">Delete</string>
     <string name="gs1_code_label" translatable="false">UDI:</string>
-    <string name="unparsed_label">Unparsed AIs:</string>
+    <string name="other_fields_label">Other data:</string>
+    <string name="warnings_label">Warnings:</string>
 
     <string name="help_title">Help</string>
     <string name="back_button">Back</string>

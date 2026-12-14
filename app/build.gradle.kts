@@ -77,10 +77,15 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    // lifecycle 2.10 pulls kotlinx-serialization 1.7.3, but room-testing 2.8.4 (schema reader) is
+    // built against 1.8.1 and the test APK must use the app's versions -> AbstractMethodError in
+    // MigrationTest. Drop this once a dependency update brings >= 1.8.1 on its own.
+    implementation(platform(libs.kotlinx.serialization.bom))
 
     // Tests
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

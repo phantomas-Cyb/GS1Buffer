@@ -1,6 +1,6 @@
 package com.example.parsley.export
 
-import com.example.parsley.data.ScanEntity
+import com.example.parsley.data.ScanRecord
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -25,7 +25,7 @@ class ScanCsvWriter(
         "UDI",
     )
 
-    fun row(s: ScanEntity): List<String> = listOf(
+    fun row(s: ScanRecord): List<String> = listOf(
         formatTimestamp(s.timestampEpochMillis),
         excelText(s.gtin.orEmpty()),
         excelText(s.lot.orEmpty()),
@@ -37,7 +37,7 @@ class ScanCsvWriter(
     )
 
     /** Writes the header and one line per scan (oldest first). No BOM; the caller adds it. */
-    fun write(out: Appendable, scans: List<ScanEntity>) {
+    fun write(out: Appendable, scans: List<ScanRecord>) {
         out.appendLine(header().joinToString(DELIMITER.toString()) { csvEscape(it) })
         scans.asReversed().forEach { s ->
             out.appendLine(row(s).joinToString(DELIMITER.toString()) { csvEscape(it) })
@@ -47,8 +47,11 @@ class ScanCsvWriter(
     /**
      * Build a human-readable GS1 string with parentheses:
      * (01)GTIN(10)LOT(11)YYMMDD(17)YYMMDD(21)SERIAL
+     *
+     * Deliberately still limited to the five core fields so the CSV stays identical to v1/v2.
+     * Export v3 (PLAN Phase 6, owner approves columns) switches to `ParsedCode.humanReadable()`.
      */
-    private fun buildGs1PrettyCode(s: ScanEntity): String {
+    private fun buildGs1PrettyCode(s: ScanRecord): String {
         val sb = StringBuilder()
 
         val gtin = s.gtin?.trim().orEmpty()

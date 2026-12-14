@@ -272,6 +272,28 @@ class CodeRouterTest {
         assertEquals("(01)$gtin(3103)000123(10)L1(17)300900", r.humanReadable())
     }
 
+    // ---------- Duplicate key ----------
+
+    @Test
+    fun dedupeKeyIgnoresHowTheLabelWasDelivered() {
+        val key = parse("01$gtin" + "17300901" + "10ABC").dedupeKey()
+        listOf(
+            "]d2" + "01$gtin" + "17300901" + "10ABC",       // AIM prefix
+            "(01)$gtin(17)300901(10)ABC",                    // human-readable form
+            "01$gtin" + "10ABC[GS]17300901",                 // other AI order, visible GS token
+        ).forEach { assertEquals(it, key, parse(it).dedupeKey()) }
+    }
+
+    @Test
+    fun dedupeKeySeparatesDifferentContent() {
+        val a = parse("01$gtin" + "3103001250" + "10ABC").dedupeKey()
+        val b = parse("01$gtin" + "3103001300" + "10ABC").dedupeKey() // other weight
+        val c = parse("01$gtin" + "10ABD").dedupeKey()
+        assertEquals(3, setOf(a, b, c).size)
+        assertEquals(parse("8594001234561").dedupeKey(), parse("]E0" + "8594001234561").dedupeKey())
+        assertFalse(parse("HELLO").dedupeKey() == parse("HELLO2").dedupeKey())
+    }
+
     @Test
     fun randomInputNeverThrows() {
         val rnd = java.util.Random(42)

@@ -1,6 +1,9 @@
 package com.example.parsley.export
 
-import com.example.parsley.data.ScanEntity
+import com.example.parsley.core.Field
+import com.example.parsley.core.ParsedCode
+import com.example.parsley.core.Standard
+import com.example.parsley.data.ScanRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -19,21 +22,30 @@ class ScanCsvWriterTest {
         mfgDate: String? = "2025-09-10",
         note: String = "",
         timestamp: Long = 0L,
-    ) = ScanEntity(
+    ) = ScanRecord(
+        id = 0,
         sessionId = "s",
         timestampEpochMillis = timestamp,
         rawData = "raw",
-        gtin = gtin,
-        lot = lot,
-        serial = serial,
-        expiry = expiry,
-        mfgDate = mfgDate,
-        note = note,
-        unparsedAIs = emptyMap(),
         labelType = null,
+        note = note,
+        linkedScanId = null,
+        code = ParsedCode(
+            standard = Standard.GS1_ELEMENT_STRING,
+            raw = "raw",
+            fields = listOfNotNull(
+                gtin?.let { Field("01", it) },
+                lot?.let { Field("10", it) },
+                serial?.let { Field("21", it) },
+                expiry?.let { Field("17", rawValue = "", displayValue = it) },
+                mfgDate?.let { Field("11", rawValue = "", displayValue = it) },
+            ),
+            ok = true,
+            warnings = emptyList(),
+        ),
     )
 
-    private fun csv(vararg scans: ScanEntity): String =
+    private fun csv(vararg scans: ScanRecord): String =
         StringBuilder().also { writer.write(it, scans.toList()) }.toString()
 
     // ---- header / row shape ----

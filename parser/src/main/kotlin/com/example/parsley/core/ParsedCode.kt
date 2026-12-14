@@ -69,4 +69,22 @@ data class ParsedCode(
         }
         else -> raw
     }
+
+    /**
+     * Identity of the *label content*, used for duplicate detection. Independent of how the
+     * scanner delivered it: AIM prefix, `[GS]` vs ASCII 29, `(AI)` notation and AI order do
+     * not matter. GS1 uses every field (so two items that differ only in weight stay distinct);
+     * a plain EAN/UPC uses its GTIN-14; anything else its data.
+     */
+    fun dedupeKey(): String = when (standard) {
+        Standard.GS1_ELEMENT_STRING, Standard.GS1_DIGITAL_LINK ->
+            "GS1" + SEP + fields.map { "${it.key}=${it.rawValue}" }.sorted().joinToString(SEP.toString())
+        Standard.PLAIN -> field("GTIN")?.displayValue?.let { "GTIN$SEP$it" } ?: "PLAIN$SEP$raw"
+        Standard.HIBC -> "HIBC$SEP$raw"
+    }
+
+    private companion object {
+        /** ASCII unit separator: cannot occur in GS1 data, so keys cannot collide by accident. */
+        const val SEP = '\u001F'
+    }
 }
