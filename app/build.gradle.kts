@@ -15,9 +15,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // Kept from the GS1Buffer days on purpose: changing it would install Parsley as a
-        // separate app and strand the buffered scans of the old one (PLAN.md §11.1).
-        applicationId = "com.example.gs1buffer"
+        // Own id since Phase 5 (owner decision, PLAN.md §11.1): Parsley installs next to the
+        // old GS1 Buffer app (com.example.gs1buffer) instead of replacing it. The two apps do
+        // not share data; the old app keeps its scans until it is uninstalled.
+        applicationId = "dev.phantomas.parsley"
         minSdk = 31
         targetSdk = 36
         versionCode = 1

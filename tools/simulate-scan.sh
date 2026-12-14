@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sends a fake Zebra DataWedge scan to Parsley over adb (emulator or any phone), using the same
-# broadcast DataWedge sends: action com.example.gs1buffer.SCAN, extras data_string + label_type,
+# broadcast DataWedge sends: action dev.phantomas.parsley.SCAN, extras data_string + label_type,
 # limited to the app's package (like DataWedge's "Component information").
 #
 # Usage:
@@ -18,8 +18,8 @@
 #   adb logcat -s DataWedgeScanReceiver   # watch what the app received
 set -euo pipefail
 
-PKG=com.example.gs1buffer           # applicationId (unchanged by the Parsley rename)
-ACTION=com.example.gs1buffer.SCAN   # SettingsStore.DEFAULT_ACTION
+PKG=dev.phantomas.parsley           # applicationId
+ACTION=dev.phantomas.parsley.SCAN   # SettingsStore.DEFAULT_ACTION
 LABEL=LABEL-TYPE-GS1-DATAMATRIX
 ADB=(adb)
 RAW_GS=

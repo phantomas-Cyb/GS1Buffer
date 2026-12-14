@@ -26,9 +26,10 @@ class SettingsStore(private val context: Context) {
         /**
          * Intent action DataWedge must broadcast to. Fixed because the receiver is declared in
          * the manifest (so scans are buffered even when the app isn't open).
-         * Keeps the pre-Parsley name so existing DataWedge profiles on devices keep working.
+         * Must match the receiver's action in AndroidManifest.xml. Different from the old GS1
+         * Buffer app's action, so one DataWedge profile can never feed both apps.
          */
-        const val DEFAULT_ACTION = "com.example.gs1buffer.SCAN"
+        const val DEFAULT_ACTION = "dev.phantomas.parsley.SCAN"
 
         private val KEY_DEDUP = booleanPreferencesKey("dedup")
         private val KEY_SCOPE = stringPreferencesKey("export_scope")

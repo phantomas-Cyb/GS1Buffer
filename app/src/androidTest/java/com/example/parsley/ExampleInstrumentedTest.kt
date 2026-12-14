@@ -19,7 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        // applicationId intentionally still the pre-Parsley one (keeps existing data).
-        assertEquals("com.example.gs1buffer", appContext.packageName)
+        assertEquals("dev.phantomas.parsley", appContext.packageName)
     }
 }

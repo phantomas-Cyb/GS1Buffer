@@ -15,6 +15,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun savedExportDao(): SavedExportDao
 
     companion object {
+        /** Historical name; lives in this app's private storage, so it never meets the old app's file. */
         const val FILE_NAME = "gs1buffer.db"
 
         fun build(context: Context): AppDatabase =
