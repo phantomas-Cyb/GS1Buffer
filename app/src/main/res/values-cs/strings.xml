@@ -7,7 +7,7 @@
     <string name="scans_count">Skeny: %1$d</string>
     <string name="last_unparsed">Poslední (nerozpoznáno)</string>
     <string name="last_preview">Poslední: %1$s</string>
-    <string name="search_hint">Hledat (GTIN / LOT / SN / raw)</string>
+    <string name="search_hint">Hledat (GTIN / UPN / LOT / SN / raw)</string>
     <string name="clear_title">Vymazat všechny skeny?</string>
     <string name="clear_body">Jste jsi jistý zda chcete smazat všechny skeny?</string>
     <string name="cleared_toast">Smazáno.</string>

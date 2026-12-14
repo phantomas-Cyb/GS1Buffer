@@ -5,6 +5,7 @@ import com.example.parsley.core.ParsedCode
 import com.example.parsley.core.Standard
 import com.example.parsley.gs1.Gs1Dictionary
 import com.example.parsley.gs1.Gs1ElementStringParser
+import com.example.parsley.hibc.HibcParser
 import com.example.parsley.plain.PlainCodeParser
 import java.time.LocalDate
 
@@ -13,7 +14,8 @@ import java.time.LocalDate
  * is, and dispatches to the matching parser. Never throws and never drops input.
  *
  * Detection order:
- * 1. `+…` → HIBC (not parsed yet; kept as plain data with a warning).
+ * 1. `+` then a letter, digit or `$` → HIBC, unless both the check character and the structure
+ *    are wrong (then plain data with a warning).
  * 2. `http(s)://…` → stored as plain text, never opened.
  * 3. GS1 evidence (GS1 AIM id / scanner label type, a GS character, or `(AI)` notation)
  *    → GS1 element string.
@@ -60,12 +62,13 @@ object CodeRouter {
 
     /** [parse] without the safety net, so tests see real exceptions. */
     internal fun route(raw: String, symbologyHint: String?, reference: LocalDate): ParsedCode {
-        var data = normalizeGsTokens(raw).trim() // trim() also removes leading/trailing GS (FNC1)
+        var untrimmedEnd = normalizeGsTokens(raw).trimStart()
         var aim: String? = null
-        if (data.length >= 3 && data[0] == ']' && data[1].isLetter()) {
-            aim = data.take(3)
-            data = data.drop(3).trim()
+        if (untrimmedEnd.length >= 3 && untrimmedEnd[0] == ']' && untrimmedEnd[1].isLetter()) {
+            aim = untrimmedEnd.take(3)
+            untrimmedEnd = untrimmedEnd.drop(3).trimStart()
         }
+        val data = untrimmedEnd.trim() // trim() also removes leading/trailing GS (FNC1)
         if (data.isEmpty()) {
             return ParsedCode(Standard.PLAIN, data, emptyList(), ok = false, warnings = listOf("Empty scan"), symbologyId = aim)
         }
@@ -85,7 +88,29 @@ object CodeRouter {
             )
         }
 
-        if (data.startsWith('+')) return plain("Looks like HIBC (starts with '+'); HIBC is not parsed yet")
+        if (data.startsWith('+') || data.startsWith("*+")) {
+            // An HIBC check/link character can be a space, so only control characters
+            // (scanner suffixes such as CR/LF) are removed from the end here.
+            var hibc = untrimmedEnd.trimEnd { it.isWhitespace() && it != ' ' }
+            val extra = ArrayList<String>()
+            if (hibc.startsWith("*+") && hibc.endsWith("*") && hibc.length > 2) {
+                hibc = hibc.substring(1, hibc.length - 1)
+                extra += "Removed the '*' start/stop characters of the printed text"
+            }
+            if (!HibcParser.looksLikeHibc(hibc)) return plain("Starts with '+' but is not HIBC")
+            val r = HibcParser.parse(hibc, reference)
+            if (!r.checkOk && !r.wellFormed) {
+                return plain("Starts with '+' but is not valid HIBC: " + r.warnings.joinToString("; "))
+            }
+            return ParsedCode(
+                standard = Standard.HIBC,
+                raw = hibc,
+                fields = r.fields,
+                ok = r.ok && extra.isEmpty(),
+                warnings = extra + r.warnings,
+                symbologyId = aim,
+            )
+        }
         if (URL.containsMatchIn(data)) return plain("Web address: stored as text and never opened")
 
         val gs1Data = WHITESPACE.replace(data, "") // spaces are never valid inside GS1 data

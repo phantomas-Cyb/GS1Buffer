@@ -13,6 +13,15 @@ class ScanRepository(private val dao: ScanDao) {
 
     suspend fun existsDedupeKey(key: String) = dao.existsDedupeKey(key)
 
+    suspend fun latestInSession(sessionId: String): ScanRecord? = dao.latestInSession(sessionId)?.toRecord()
+    suspend fun isLinkTarget(id: Long): Boolean = dao.isLinkTarget(id)
+    suspend fun insertPrimaryAndLink(
+        primary: ScanEntity,
+        fields: List<ScanFieldEntity>,
+        secondaryId: Long,
+        pairDedupeKey: String,
+    ): Long = dao.insertPrimaryAndLink(primary, fields, secondaryId, pairDedupeKey)
+
     suspend fun listAll(): List<ScanRecord> = dao.listAll().map { it.toRecord() }
     suspend fun listBySession(sessionId: String): List<ScanRecord> =
         dao.listBySession(sessionId).map { it.toRecord() }

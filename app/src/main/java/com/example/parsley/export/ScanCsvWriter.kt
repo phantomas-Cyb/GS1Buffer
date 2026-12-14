@@ -1,5 +1,6 @@
 package com.example.parsley.export
 
+import com.example.parsley.core.Standard
 import com.example.parsley.data.ScanRecord
 import java.time.Instant
 import java.time.ZoneId
@@ -33,8 +34,12 @@ class ScanCsvWriter(
         excelText(s.mfgDate.orEmpty()),
         excelText(s.expiry.orEmpty()),
         excelText(s.note),
-        excelText(buildGs1PrettyCode(s)),
+        excelText(udi(s)),
     )
+
+    /** HIBC: the data as scanned (both symbols of a pair, space-separated). Others: GS1 form. */
+    private fun udi(s: ScanRecord): String =
+        if (s.code.standard == Standard.HIBC) s.code.raw else buildGs1PrettyCode(s)
 
     /** Writes the header and one line per scan (oldest first). No BOM; the caller adds it. */
     fun write(out: Appendable, scans: List<ScanRecord>) {

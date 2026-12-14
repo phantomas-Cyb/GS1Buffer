@@ -59,6 +59,7 @@ fun HelpScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.parsing_fixed))
             Text(stringResource(R.string.parsing_variable))
             Text(stringResource(R.string.parsing_dates))
+            Text(stringResource(R.string.parsing_hibc))
 
             HorizontalDivider()
 

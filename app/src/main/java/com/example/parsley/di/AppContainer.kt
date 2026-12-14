@@ -7,6 +7,7 @@ import com.example.parsley.settings.SettingsStore
 import com.example.parsley.session.SessionManager
 import com.example.parsley.datawedge.ScanIngestor
 import com.example.parsley.data.SavedExportRepository
+import kotlinx.coroutines.flow.first
 
 class AppContainer(appContext: Context) {
     private val context = appContext.applicationContext
@@ -20,7 +21,7 @@ class AppContainer(appContext: Context) {
 
     val ingestor = ScanIngestor(
         repository = repository,
-        settingsStore = settingsStore,
+        preventDuplicates = { settingsStore.settingsFlow.first().preventDuplicates },
         sessionIdProvider = { sessionManager.sessionId }
     )
 

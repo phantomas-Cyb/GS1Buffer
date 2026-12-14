@@ -3,7 +3,10 @@ package com.example.parsley.export
 import com.example.parsley.core.Field
 import com.example.parsley.core.ParsedCode
 import com.example.parsley.core.Standard
+import com.example.parsley.CodeRouter
 import com.example.parsley.data.ScanRecord
+import com.example.parsley.data.groupHibcPairs
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -153,6 +156,26 @@ class ScanCsvWriterTest {
         val lines = parseCsv(csv(scan(serial = "SN1")))
         val udi = lines[1][lines[0].indexOf("UDI")]
         assertEquals("(01)04049500217668(10)502537158(11)250910(17)300901(21)SN1", unwrapExcelText(udi))
+    }
+
+    @Test
+    fun hibcPairIsOneRowWithItsScannedDataAsUdi() {
+        // ANSI/HIBC 2.6 §4.3 primary + secondary, grouped as the UI and export do.
+        val primary = "+A123BJC5D6E71G"
+        val secondary = "+\$\$52001510X3GD"
+        fun record(id: Long, raw: String, linkedTo: Long?) = ScanRecord(
+            id = id, sessionId = "s", timestampEpochMillis = id, rawData = raw, labelType = null,
+            note = "", linkedScanId = linkedTo, code = CodeRouter.parse(raw, null, LocalDate.of(2026, 12, 14)),
+        )
+        val items = listOf(record(2, secondary, linkedTo = 1), record(1, primary, linkedTo = null)).groupHibcPairs()
+
+        val lines = parseCsv(csv(*items.toTypedArray()))
+        assertEquals(2, lines.size)
+        val (header, row) = lines
+        assertEquals("", row[header.indexOf("GTIN")]) // a UPN is not a GTIN
+        assertEquals("=\"10X3\"", row[header.indexOf("Lot")])
+        assertEquals("=\"2020-01-15\"", row[header.indexOf("Expirace")])
+        assertEquals("$primary $secondary", unwrapExcelText(row[header.indexOf("UDI")]))
     }
 
     // ---- helpers ----

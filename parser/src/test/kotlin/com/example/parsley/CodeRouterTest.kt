@@ -254,11 +254,11 @@ class CodeRouterTest {
     }
 
     @Test
-    fun hibcAndUrlsAreKeptAsTextWithWarning() {
-        val hibc = parse("+A99912345/\$\$52001510X3")
-        assertEquals(Standard.PLAIN, hibc.standard)
-        assertTrue(hibc.warnings.single().contains("HIBC"))
-        assertFalse(hibc.ok)
+    fun hibcIsRoutedAndUrlsAreKeptAsTextWithWarning() {
+        // ANSI/HIBC 2.6 §2.2.1.1 example. Details are covered in HibcRoutingTest.
+        val hibc = parse("+A99912345/\$\$52001510X33")
+        assertEquals(Standard.HIBC, hibc.standard)
+        assertTrue(hibc.ok)
 
         val url = parse("https://id.gs1.org/01/$gtin")
         assertEquals(Standard.PLAIN, url.standard)

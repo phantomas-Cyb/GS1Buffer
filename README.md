@@ -53,5 +53,6 @@ Also:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 tools/simulate-scan.sh '010404950021766810502537158[GS]1730090111250910'   # [GS] is sent as real ASCII 29
 tools/simulate-scan.sh -t LABEL-TYPE-EAN13 8594001234561                    # other label types
+tools/simulate-scan.sh -t LABEL-TYPE-CODE39 '+A123BJC5D6E71G' '+$$52001510X3GD'  # HIBC primary + secondary (one item)
 adb logcat -s DataWedgeScanReceiver                                          # see what arrived
 ```

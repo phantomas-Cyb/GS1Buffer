@@ -158,6 +158,57 @@ class MigrationTest {
         }
 
     @Test
+    fun hibcLabelsAreParsedAndPairedDuringMigration() {
+        // ANSI/HIBC 2.6 §4.3: primary (check G) and secondary (link G); v2 stored them as text.
+        val primary = "+A123BJC5D6E71G"
+        val secondary = "+\$\$52001510X3GD"
+        val t = noonOf(LocalDate.of(2025, 9, 15))
+        helper.createDatabase(dbName, 2).use { db ->
+            db.insertV2Scan(1, "s1", t, primary, note = "shelf A", label = "LABEL-TYPE-CODE39")
+            db.insertV2Scan(2, "s1", t + 1, secondary, note = "opened", label = "LABEL-TYPE-CODE39")
+            // Reverse order in another session.
+            db.insertV2Scan(3, "s2", t + 2, secondary, label = "LABEL-TYPE-CODE39")
+            db.insertV2Scan(4, "s2", t + 3, primary, label = "LABEL-TYPE-CODE39")
+            // A secondary on its own.
+            db.insertV2Scan(5, "s3", t + 4, secondary, label = "LABEL-TYPE-CODE39")
+        }
+        helper.runMigrationsAndValidate(dbName, 3, true, Migrations.MIGRATION_2_3).close()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val room = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
+            .addMigrations(*Migrations.ALL).build()
+        try {
+            runBlocking {
+                val rows = room.scanDao().listAll().associateBy { it.scan.id }
+                assertEquals(5, rows.size)
+                assertTrue(rows.values.all { it.scan.standard == Standard.HIBC.name })
+                assertEquals(1L, rows.getValue(2).scan.linkedScanId)
+                assertEquals(4L, rows.getValue(3).scan.linkedScanId)
+                assertNull(rows.getValue(5).scan.linkedScanId)
+                // Notes of both halves end up on the primary, which is what the list shows.
+                assertEquals("shelf A / opened", rows.getValue(1).scan.note)
+                assertEquals("", rows.getValue(2).scan.note)
+
+                val items = rows.values.map { it.toRecord() }
+                    .sortedByDescending { it.timestampEpochMillis }
+                    .groupHibcPairs()
+                assertEquals(3, items.size)
+                val pair = items.single { it.id == 1L }
+                assertEquals("A123BJC5D6E71", pair.productId)
+                assertEquals("10X3", pair.lot)
+                assertTrue(items.single { it.id == 5L }.isUnpairedHibcSecondary)
+
+                // Both pairs carry the key of the concatenated symbol of the same label.
+                val concatenatedKey = CodeRouter.parse("+A123BJC5D6E71/\$\$52001510X3C", null).dedupeKey()
+                assertEquals(concatenatedKey, rows.getValue(2).scan.dedupeKey)
+                assertEquals(concatenatedKey, rows.getValue(3).scan.dedupeKey)
+            }
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
     fun deletingAScanDeletesItsFields() {
         helper.createDatabase(dbName, 2).use { db ->
             db.insertV2Scan(1, "s", 0L, "0104049500217668" + "10ABC")

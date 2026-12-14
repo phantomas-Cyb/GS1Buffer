@@ -24,6 +24,32 @@ interface ScanDao {
     @Query("SELECT EXISTS(SELECT 1 FROM scans WHERE dedupeKey = :dedupeKey LIMIT 1)")
     suspend fun existsDedupeKey(dedupeKey: String): Boolean
 
+    /** The most recent scan of a session (HIBC pairing looks at the scan right before a new one). */
+    @Transaction
+    @Query("SELECT * FROM scans WHERE sessionId = :sessionId ORDER BY timestampEpochMillis DESC, id DESC LIMIT 1")
+    suspend fun latestInSession(sessionId: String): ScanWithFields?
+
+    /** True if some scan (an HIBC secondary) is already linked to scan [id]. */
+    @Query("SELECT EXISTS(SELECT 1 FROM scans WHERE linkedScanId = :id LIMIT 1)")
+    suspend fun isLinkTarget(id: Long): Boolean
+
+    /** Links an HIBC secondary to its primary; the note moves to the primary, which is shown. */
+    @Query("UPDATE scans SET linkedScanId = :primaryId, dedupeKey = :dedupeKey, note = '' WHERE id = :secondaryId")
+    suspend fun linkSecondary(secondaryId: Long, primaryId: Long, dedupeKey: String)
+
+    /** Inserts a primary scanned after its secondary and links the secondary to it, atomically. */
+    @Transaction
+    suspend fun insertPrimaryAndLink(
+        primary: ScanEntity,
+        fields: List<ScanFieldEntity>,
+        secondaryId: Long,
+        pairDedupeKey: String,
+    ): Long {
+        val id = insert(primary, fields)
+        linkSecondary(secondaryId, id, pairDedupeKey)
+        return id
+    }
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertScan(scan: ScanEntity): Long
 

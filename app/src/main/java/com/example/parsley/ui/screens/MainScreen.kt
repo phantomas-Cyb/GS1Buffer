@@ -54,6 +54,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.parsley.LocalAppContainer
 import com.example.parsley.R
 import com.example.parsley.core.Field
+import com.example.parsley.core.Standard
 import com.example.parsley.data.ScanRecord
 import com.example.parsley.ui.viewmodel.MainViewModel
 import com.example.parsley.ui.viewmodel.MainViewModelFactory
@@ -137,7 +138,8 @@ fun MainScreen(
 
                 if (last != null) {
                     val preview = listOfNotNull(
-                        last.gtin?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.preview_gtin, it) },
+                        last.gtin?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.preview_gtin, it) }
+                            ?: last.code.hibcUpn?.let { stringResource(R.string.preview_upn, it) },
                         last.lot?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.preview_lot, it) },
                         last.serial?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.preview_sn, it) },
                         last.expiry?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.preview_exp, it) }
@@ -273,7 +275,11 @@ private fun ScanCard(
                     .padding(end = 88.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.field_gtin, scan.gtin ?: "—"),
+                    text = if (scan.code.standard == Standard.HIBC) {
+                        stringResource(R.string.field_upn, scan.productId ?: "—")
+                    } else {
+                        stringResource(R.string.field_gtin, scan.gtin ?: "—")
+                    },
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(stringResource(R.string.field_lot, scan.lot ?: "—"))
@@ -281,11 +287,13 @@ private fun ScanCard(
                 Text(stringResource(R.string.field_exp, scan.expiry ?: "—"))
                 Text(stringResource(R.string.field_mfg, scan.mfgDate ?: "—"))
 
-                // Problems are visible without expanding the card (bad check digit, bad date...).
-                if (!scan.code.ok && scan.code.warnings.isNotEmpty()) {
-                    val more = scan.code.warnings.size - 1
+                // Problems are visible without expanding the card (bad check digit, bad date,
+                // HIBC secondary without its primary...).
+                val problems = scan.problems
+                if (scan.needsAttention && problems.isNotEmpty()) {
+                    val more = problems.size - 1
                     Text(
-                        text = "⚠ " + scan.code.warnings.first() + if (more > 0) " (+$more)" else "",
+                        text = "⚠ " + problems.first() + if (more > 0) " (+$more)" else "",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 2,
@@ -356,11 +364,15 @@ private fun ScanCard(
     }
 }
 
-/** "(3103) NET WEIGHT (kg): 0.123", or the raw value plus the problem for invalid fields. */
+/**
+ * "(3103) NET WEIGHT (kg): 0.123" for GS1 AIs, "Quantity: 500" for HIBC fields, or the raw
+ * value plus the problem for invalid fields.
+ */
 private fun fieldLine(f: Field): String {
-    val label = when (f.key) {
-        "?", "DATA" -> f.key
-        else -> "(${f.key})" + (f.title?.let { " $it" } ?: "")
+    val label = when {
+        f.key == "?" || f.key == "DATA" -> f.key
+        f.key.all(Char::isDigit) -> "(${f.key})" + (f.title?.let { " $it" } ?: "")
+        else -> f.title ?: f.key
     }
     val value = f.displayValue ?: f.rawValue
     return if (f.valid) "$label: $value" else "$label: ${f.rawValue} — ${f.issue}"
