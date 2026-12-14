@@ -32,7 +32,8 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.parsley.LocalAppContainer
 import com.example.parsley.R
-import com.example.parsley.data.SavedExportEntity
+import androidx.compose.material3.MaterialTheme
+import com.example.parsley.ui.viewmodel.ExportItem
 import com.example.parsley.ui.viewmodel.ExportsViewModel
 import com.example.parsley.ui.viewmodel.ExportsViewModelFactory
 import java.io.File
@@ -46,15 +47,16 @@ fun ExportsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val container = LocalAppContainer.current
     val vm: ExportsViewModel = viewModel(factory = ExportsViewModelFactory(container))
-    val items by vm.exports.collectAsState(initial = emptyList())
+    val items by vm.exports.collectAsState()
 
-    var confirmDelete by remember { mutableStateOf<SavedExportEntity?>(null) }
+    var confirmDelete by remember { mutableStateOf<ExportItem?>(null) }
 
     val titleTxt = stringResource(R.string.exports_title)
     val backTxt = stringResource(R.string.back_button)
     val openChooserTxt = stringResource(R.string.open_csv_chooser)
     val deleteTitleTxt = stringResource(R.string.delete_export_title)
     val deleteBodyPrefixTxt = stringResource(R.string.delete_export_body_prefix)
+    val deleteUnsavedBodyPrefixTxt = stringResource(R.string.delete_unsaved_export_body_prefix)
     val deleteBtnTxt = stringResource(R.string.delete_button)
     val cancelBtnTxt = stringResource(R.string.cancel_button)
 
@@ -76,9 +78,10 @@ fun ExportsScreen(onBack: () -> Unit) {
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(items, key = { it.id }) { item ->
+            items(items, key = { it.key }) { item ->
                 ExportCard(
                     item = item,
+                    onKeep = { if (item is ExportItem.Unsaved) vm.keep(item) },
                     onOpen = {
                         val file = File(item.filePath)
                         if (!file.exists()) return@ExportCard
@@ -105,10 +108,13 @@ fun ExportsScreen(onBack: () -> Unit) {
             AlertDialog(
                 onDismissRequest = { confirmDelete = null },
                 title = { Text(deleteTitleTxt) },
-                text = { Text("$deleteBodyPrefixTxt\n\n${itemToDelete.fileName}") },
+                text = {
+                    val prefix = if (itemToDelete is ExportItem.Unsaved) deleteUnsavedBodyPrefixTxt else deleteBodyPrefixTxt
+                    Text("$prefix\n\n${itemToDelete.fileName}")
+                },
                 confirmButton = {
                     TextButton(onClick = {
-                        vm.deleteExport(itemToDelete)
+                        vm.delete(itemToDelete)
                         confirmDelete = null
                     }) {
                         Text(deleteBtnTxt)
@@ -126,13 +132,15 @@ fun ExportsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun ExportCard(
-    item: SavedExportEntity,
+    item: ExportItem,
+    onKeep: () -> Unit,
     onOpen: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val ts = Instant.ofEpochMilli(item.createdAtEpochMillis)
+    fun format(millis: Long, pattern: String) = Instant.ofEpochMilli(millis)
         .atZone(ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        .format(DateTimeFormatter.ofPattern(pattern))
+    val ts = format(item.createdAtEpochMillis, "yyyy-MM-dd HH:mm:ss")
 
     ElevatedCard(
         modifier = Modifier
@@ -151,15 +159,33 @@ private fun ExportCard(
             ) {
                 Text(item.fileName)
                 Text(ts)
+                if (item is ExportItem.Unsaved) {
+                    // The scans of this file may exist nowhere else: say clearly when it goes.
+                    Text(
+                        stringResource(
+                            R.string.export_unsaved_note,
+                            format(item.deleteAfterEpochMillis, "yyyy-MM-dd"),
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
 
-            TextButton(
-                onClick = onDelete,
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .wrapContentSize()
+                    .wrapContentSize(),
+                horizontalAlignment = Alignment.End,
             ) {
-                Text(stringResource(R.string.delete_button))
+                TextButton(onClick = onDelete) {
+                    Text(stringResource(R.string.delete_button))
+                }
+                if (item is ExportItem.Unsaved) {
+                    TextButton(onClick = onKeep) {
+                        Text(stringResource(R.string.keep_export_button))
+                    }
+                }
             }
         }
     }

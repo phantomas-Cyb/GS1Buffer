@@ -7,7 +7,9 @@ import com.example.parsley.settings.SettingsStore
 import com.example.parsley.session.SessionManager
 import com.example.parsley.datawedge.ScanIngestor
 import com.example.parsley.data.SavedExportRepository
+import com.example.parsley.export.CsvExporter
 import kotlinx.coroutines.flow.first
+import java.io.File
 
 class AppContainer(appContext: Context) {
     private val context = appContext.applicationContext
@@ -26,4 +28,7 @@ class AppContainer(appContext: Context) {
     )
 
     val savedExportRepository = SavedExportRepository(db.savedExportDao())
+
+    /** Where CSV exports are written; null if external app storage is unavailable. */
+    fun exportDir(): File? = runCatching { CsvExporter.exportDir(context) }.getOrNull()
 }

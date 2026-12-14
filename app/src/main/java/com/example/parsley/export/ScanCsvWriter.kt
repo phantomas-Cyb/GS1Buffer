@@ -53,8 +53,8 @@ class ScanCsvWriter(
      * Build a human-readable GS1 string with parentheses:
      * (01)GTIN(10)LOT(11)YYMMDD(17)YYMMDD(21)SERIAL
      *
-     * Deliberately still limited to the five core fields so the CSV stays identical to v1/v2.
-     * Export v3 (PLAN Phase 6, owner approves columns) switches to `ParsedCode.humanReadable()`.
+     * Deliberately limited to the five core fields in this fixed order: the owner decided
+     * (Phase 6) that the CSV columns and their content stay as in v1/v2.
      */
     private fun buildGs1PrettyCode(s: ScanRecord): String {
         val sb = StringBuilder()

@@ -36,9 +36,12 @@
     <string name="open_csv_chooser">Otevřít</string>
     <string name="exports_title">Exportované skeny</string>
     <string name="delete_export_body_prefix">Tím se odstraní uložený záznam a pokusí se smazat soubor CSV:</string>
+    <string name="delete_unsaved_export_body_prefix">Tím se smaže soubor CSV. Jeho skeny nemusí být uložené nikde jinde:</string>
+    <string name="export_unsaved_note">Neuloženo – automaticky smazáno %1$s</string>
+    <string name="keep_export_button">Ponechat</string>
     <string name="note_label">Poznámka</string>
     <string name="export_choice_title">Exportovat CSV</string>
-    <string name="export_choice_body">Chcete tento export uložit také v aplikaci?</string>
+    <string name="export_choice_body">Chcete tento export uložit také v aplikaci? Neuložené exporty zůstanou v Exportovaných skenech 7 dní.</string>
     <string name="export_only_button">Pouze exportovat</string>
     <string name="save_and_export_button">Uložit + exportovat</string>
     <string name="delete_export_title">Smazat export?</string>

@@ -9,6 +9,7 @@ import com.example.parsley.data.ScanRecord
 import com.example.parsley.data.ScanRepository
 import com.example.parsley.data.groupHibcPairs
 import com.example.parsley.export.CsvExporter
+import com.example.parsley.export.UnsavedExports
 import com.example.parsley.settings.ExportScope
 import com.example.parsley.settings.SettingsStore
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +97,12 @@ class MainViewModel(
                 // Remove only the scans that are in the written file. Scans from other
                 // sessions (SESSION_ONLY scope) and scans that arrived during the export stay.
                 repository.deleteByIds(list.flatMap { it.ids })
+
+                // Unsaved ("Export only") files are listed for 7 days, then removed.
+                val savedPaths = savedExportRepository.observeAll().first().map { it.filePath }
+                withContext(Dispatchers.IO) {
+                    UnsavedExports.purgeExpired(result.file.parentFile ?: result.file, savedPaths, System.currentTimeMillis())
+                }
 
                 onReadyToShare(result.uriString.toUri(), result.file.name)
             }.onFailure {

@@ -84,11 +84,14 @@
     <string name="note_label">Note</string>
 
     <string name="export_choice_title">Export CSV</string>
-    <string name="export_choice_body">Do you want to save this export in the app as well?</string>
+    <string name="export_choice_body">Do you want to save this export in the app as well? Unsaved exports stay in Exported scans for 7 days.</string>
     <string name="export_only_button">Export only</string>
     <string name="save_and_export_button">Save + export</string>
     <string name="open_csv_chooser">Open CSV</string>
     <string name="exports_title">Exported scans</string>
     <string name="delete_export_title">Delete export?</string>
     <string name="delete_export_body_prefix">This will remove the saved record and try to delete the CSV file:</string>
+    <string name="delete_unsaved_export_body_prefix">This will delete the CSV file. Its scans may not exist anywhere else:</string>
+    <string name="export_unsaved_note">Not saved – deleted automatically on %1$s</string>
+    <string name="keep_export_button">Keep</string>
 </resources>
